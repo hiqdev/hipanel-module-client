@@ -54,6 +54,10 @@ class ForceContactAttributeVerification extends Widget implements ForceVerificat
      */
     public function canBeRendered()
     {
+        if ($this->attribute === 'email' && !$this->contact->allowsEmailManagement()) {
+            return false;
+        }
+
         return $this->contact->getAttribute($this->attribute) !== null;
     }
 }

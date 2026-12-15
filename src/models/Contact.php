@@ -14,6 +14,7 @@ use borales\extensions\phoneInput\PhoneInputValidator;
 use hipanel\behaviors\TaggableBehavior;
 use hipanel\models\TaggableInterface;
 use hipanel\modules\client\models\query\ContactQuery;
+use hipanel\modules\client\Module;
 use hipanel\modules\document\models\Document;
 use hipanel\modules\client\validators\ZipValidator;
 use hipanel\modules\kyc\models\Kyc;
@@ -330,6 +331,14 @@ class Contact extends \hipanel\base\Model implements TaggableInterface
             'spayment_request_last_no' => Yii::t('hipanel:client', 'Last service payment request number'),
             'ppayment_request_last_no' => Yii::t('hipanel:client', 'Last purchase payment request number'),
         ]);
+    }
+
+    public function allowsEmailManagement(): bool
+    {
+        /** @var Module $module */
+        $module = Yii::$app->getModule('client');
+
+        return $module->getExternalIdentity()->allowsEmailManagement($this);
     }
 
     /**

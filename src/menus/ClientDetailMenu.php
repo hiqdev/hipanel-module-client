@@ -63,7 +63,7 @@ class ClientDetailMenu extends AbstractDetailMenu
                     'scenario' => 'change-password',
                 ]),
                 'encode' => false,
-                'visible' => $user->is($this->model->id),
+                'visible' => $user->is($this->model->id) && $this->allowsCredentialsManagement(),
             ],
             $this->get2faLink($user->is($this->model->id)),
             [
@@ -76,6 +76,7 @@ class ClientDetailMenu extends AbstractDetailMenu
                 ]),
                 'encode' => false,
                 'visible' => $user->not($this->model->id)
+                    && $this->allowsCredentialsManagement()
                     && $user->can('client.set-tmp-pwd')
                     && !$this->model->isDeleted()
                     && $this->model->type === 'client',
@@ -284,12 +285,20 @@ class ClientDetailMenu extends AbstractDetailMenu
         return $items;
     }
 
+    private function allowsCredentialsManagement(): bool
+    {
+        /** @var Module $module */
+        $module = Yii::$app->getModule('client');
+
+        return $module->getExternalIdentity()->allowsCredentialsManagement();
+    }
+
     private function get2faLink(bool $isCurrenUserProfile): array
     {
         /** @var Module $module */
         $module = Yii::$app->getModule('client');
         $hiamSite = Yii::getAlias('@HIAM_SITE', false);
-        if (!$module->twoFactorAuth || !$hiamSite) {
+        if (!$module->twoFactorAuth || !$hiamSite || !$module->getExternalIdentity()->allowsCredentialsManagement()) {
             return [];
         }
 

@@ -50,6 +50,9 @@ class VerificationIndicator extends Widget
 
     public function run()
     {
+        if ($this->type === 'email' && !$this->model->contact->allowsEmailManagement()) {
+            return;
+        }
         if (!$this->model->isConfirmed()) {
             $this->renderVerificationButton();
         }
