@@ -26,6 +26,7 @@ use hipanel\modules\client\forms\EmployeeForm;
 use hipanel\modules\client\forms\PhoneConfirmationForm;
 use hipanel\modules\client\helpers\HasPINCode;
 use hipanel\modules\client\logic\EmailConfirmer;
+use hipanel\modules\client\logic\EmailManagementGuard;
 use hipanel\modules\client\logic\PhoneConfirmationException;
 use hipanel\modules\client\logic\PhoneConfirmer;
 use hipanel\modules\client\models\Client;
@@ -35,6 +36,7 @@ use hipanel\modules\client\models\Verification;
 use hipanel\modules\client\repositories\NotifyTriesRepository;
 use hipanel\modules\document\models\Document;
 use Yii;
+use yii\web\ForbiddenHttpException;
 use yii\base\Event;
 use yii\filters\VerbFilter;
 use yii\web\NotFoundHttpException;
@@ -162,11 +164,17 @@ class ContactController extends CrudController
                     foreach ($action->collection->models as $model) {
                         $model->type = $type;
                     }
+                    if ($type === 'email') {
+                        $this->ensureEmailManagementAllowed($action->collection->models);
+                    }
                 },
             ],
             'request-email-confirmation' => [
                 'class' => SmartPerformAction::class,
                 'success' => Yii::t('hipanel:client', 'Confirmation message was sent to your email'),
+                'on beforePerform' => function (Event $event) {
+                    $this->ensureEmailManagementAllowed($event->sender->collection->models);
+                },
             ],
             'reserve-number' => [
                 'class' => SmartPerformAction::class,
@@ -293,6 +301,23 @@ class ContactController extends CrudController
         $to = $id ? ['@contact/view', 'id' => $id] : ['/site/profile'];
 
         return $this->redirect($to);
+    }
+
+    /**
+     * @param \yii\base\Model[] $models models carrying the contact ids
+     * @throws ForbiddenHttpException
+     */
+    private function ensureEmailManagementAllowed(array $models): void
+    {
+        $ids = array_filter(array_map(static fn($model) => $model->id, $models));
+        if (empty($ids)) {
+            return;
+        }
+        $guard = new EmailManagementGuard(
+            Yii::$app->getModule('client')->getExternalIdentity(),
+            Yii::t('hipanel:client', 'This email is managed by the identity service'),
+        );
+        $guard->ensureAllowed(Contact::find()->where(['id' => $ids])->all());
     }
 
     private function getContactById($id)

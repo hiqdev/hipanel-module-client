@@ -29,6 +29,15 @@ final readonly class ExternalIdentity
         return !$this->isEnabled;
     }
 
+    /**
+     * Without an external identity service the user's own email is confirmed by hiam, which signs the user in;
+     * with one, hiam is not there, so the panel confirms the email of a contact it manages itself (an employee).
+     */
+    public function confirmsOwnEmailThroughHiam(): bool
+    {
+        return !$this->isEnabled;
+    }
+
     public function allowsEmailManagement(Contact $contact): bool
     {
         return !$this->isEnabled || !$this->isSynchronizedMainContact($contact);

@@ -22,6 +22,16 @@ final class ExternalIdentityTest extends TestCase
         $this->assertTrue($identity->allowsEmailManagement($this->contact(self::CLIENT_ID, 'client')));
     }
 
+    public function testLocalIdentityConfirmsOwnEmailThroughHiam(): void
+    {
+        $this->assertTrue((new ExternalIdentity(false))->confirmsOwnEmailThroughHiam());
+    }
+
+    public function testExternalIdentityConfirmsOwnEmailInThePanel(): void
+    {
+        $this->assertFalse((new ExternalIdentity(true))->confirmsOwnEmailThroughHiam());
+    }
+
     public function testExternalIdentityForbidsCredentialsManagement(): void
     {
         $this->assertFalse((new ExternalIdentity(true))->allowsCredentialsManagement());

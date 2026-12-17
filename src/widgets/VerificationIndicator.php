@@ -82,7 +82,10 @@ class VerificationIndicator extends Widget
 
     private function getVerificationUrl()
     {
-        if ($this->type === 'email' && (string)$this->model->id === (string)Yii::$app->user->id) {
+        if ($this->type === 'email'
+            && (string)$this->model->id === (string)Yii::$app->user->id
+            && Yii::$app->getModule('client')->getExternalIdentity()->confirmsOwnEmailThroughHiam()
+        ) {
             $back = Yii::$app->request->absoluteUrl;
 
             return Yii::getAlias('@HIAM_SITE') . Url::to(["/site/resend-verification-email", 'back' => $back]);
