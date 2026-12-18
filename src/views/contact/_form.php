@@ -38,7 +38,7 @@ $preferredCountries = array_values(array_unique(array_filter([$model->country, '
 
         <?= $form->field($model, 'first_name'); ?>
         <?= $form->field($model, 'last_name'); ?>
-        <?= $form->field($model, 'email'); ?>
+        <?= $form->field($model, 'email')->textInput(['readonly' => !$model->allowsEmailManagement()]); ?>
         <?= Html::activeHiddenInput($model, 'oldEmail', ['value' => $model->oldAttributes['email'] ?? $model->oldEmail]) ?>
 
         <?= $form->field($model, 'abuse_email'); ?>
