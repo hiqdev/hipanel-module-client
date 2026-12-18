@@ -294,6 +294,8 @@ class ContactController extends CrudController
         $confirm = $confirmer->confirm();
         if ($confirm['success']) {
             Yii::$app->getSession()->setFlash('success', Yii::t('hipanel:client', 'Email was confirmed successfully'));
+        } elseif (Yii::$app->getModule('client')->getExternalIdentity()->isApiRefusal($confirm['message'])) {
+            Yii::$app->getSession()->setFlash('warning', Yii::t('hipanel:client', 'This email is managed by the identity service'));
         } else {
             Yii::$app->getSession()->setFlash('error', Yii::t('hipanel:client', 'Error happened during email confirmation'));
         }
@@ -317,7 +319,7 @@ class ContactController extends CrudController
             Yii::$app->getModule('client')->getExternalIdentity(),
             Yii::t('hipanel:client', 'This email is managed by the identity service'),
         );
-        $guard->ensureAllowed(Contact::find()->where(['id' => $ids])->all());
+        $guard->ensureAllowed(array_values($ids), Contact::find()->where(['id' => $ids])->all());
     }
 
     private function getContactById($id)

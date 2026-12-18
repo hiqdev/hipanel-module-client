@@ -23,7 +23,7 @@ final class EmailManagementGuardTest extends TestCase
         $this->expectException(ForbiddenHttpException::class);
         $this->expectExceptionMessage(self::REFUSAL);
 
-        $guard->ensureAllowed([$this->contact(self::CLIENT_ID, 'client')]);
+        $guard->ensureAllowed([self::CLIENT_ID], [$this->contact(self::CLIENT_ID, 'client')]);
     }
 
     public function testExternalIdentityRefusesWhenAnyOfContactsIsMainContactOfClient(): void
@@ -32,7 +32,7 @@ final class EmailManagementGuardTest extends TestCase
 
         $this->expectException(ForbiddenHttpException::class);
 
-        $guard->ensureAllowed([
+        $guard->ensureAllowed([self::OTHER_CONTACT_ID, self::CLIENT_ID], [
             $this->contact(self::OTHER_CONTACT_ID, 'client'),
             $this->contact(self::CLIENT_ID, 'client'),
         ]);
@@ -42,10 +42,28 @@ final class EmailManagementGuardTest extends TestCase
     {
         $guard = new EmailManagementGuard(new ExternalIdentity(true), self::REFUSAL);
 
-        $guard->ensureAllowed([
+        $guard->ensureAllowed([self::OTHER_CONTACT_ID, self::CLIENT_ID], [
             $this->contact(self::OTHER_CONTACT_ID, 'client'),
             $this->contact(self::CLIENT_ID, 'employee'),
         ]);
+
+        $this->addToAssertionCount(1);
+    }
+
+    public function testExternalIdentityRefusesContactThatWasNotFound(): void
+    {
+        $guard = new EmailManagementGuard(new ExternalIdentity(true), self::REFUSAL);
+
+        $this->expectException(ForbiddenHttpException::class);
+
+        $guard->ensureAllowed([self::OTHER_CONTACT_ID, self::CLIENT_ID], [$this->contact(self::OTHER_CONTACT_ID, 'client')]);
+    }
+
+    public function testLocalIdentityAllowsContactThatWasNotFound(): void
+    {
+        $guard = new EmailManagementGuard(new ExternalIdentity(false), self::REFUSAL);
+
+        $guard->ensureAllowed([self::CLIENT_ID], []);
 
         $this->addToAssertionCount(1);
     }
@@ -54,7 +72,7 @@ final class EmailManagementGuardTest extends TestCase
     {
         $guard = new EmailManagementGuard(new ExternalIdentity(false), self::REFUSAL);
 
-        $guard->ensureAllowed([$this->contact(self::CLIENT_ID, 'client')]);
+        $guard->ensureAllowed([self::CLIENT_ID], [$this->contact(self::CLIENT_ID, 'client')]);
 
         $this->addToAssertionCount(1);
     }

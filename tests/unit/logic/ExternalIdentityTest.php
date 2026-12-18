@@ -12,6 +12,7 @@ final class ExternalIdentityTest extends TestCase
 {
     private const int CLIENT_ID = 1001;
     private const int OTHER_CONTACT_ID = 1002;
+    private const string PERMISSION = 'client.set-tmp-pwd';
 
     public function testLocalIdentityAllowsEverything(): void
     {
@@ -35,6 +36,28 @@ final class ExternalIdentityTest extends TestCase
     public function testExternalIdentityForbidsCredentialsManagement(): void
     {
         $this->assertFalse((new ExternalIdentity(true))->allowsCredentialsManagement());
+    }
+
+    public function testLocalIdentityKeepsThePermissionOfCredentialsActions(): void
+    {
+        $identity = new ExternalIdentity(false);
+
+        $this->assertSame(self::PERMISSION, $identity->credentialsActionPermission(self::PERMISSION));
+    }
+
+    public function testExternalIdentityLetsNobodyUseCredentialsActions(): void
+    {
+        $identity = new ExternalIdentity(true);
+
+        $this->assertFalse($identity->credentialsActionPermission(self::PERMISSION));
+    }
+
+    public function testApiRefusalOfEmailManagedByTheIdentityProviderIsRecognized(): void
+    {
+        $identity = new ExternalIdentity(true);
+
+        $this->assertTrue($identity->isApiRefusal('email is managed by the identity provider'));
+        $this->assertFalse($identity->isApiRefusal('wrong confirm token'));
     }
 
     public function testExternalIdentityForbidsLoginIpRestrictionsManagement(): void
