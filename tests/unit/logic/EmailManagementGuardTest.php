@@ -23,7 +23,7 @@ final class EmailManagementGuardTest extends TestCase
         $this->expectException(ForbiddenHttpException::class);
         $this->expectExceptionMessage(self::REFUSAL);
 
-        $guard->ensureAllowed([self::CLIENT_ID], [$this->contact(self::CLIENT_ID, 'client')]);
+        $guard->ensureAllowed([self::CLIENT_ID], fn (): array => [$this->contact(self::CLIENT_ID, 'client')]);
     }
 
     public function testExternalIdentityRefusesWhenAnyOfContactsIsMainContactOfClient(): void
@@ -32,7 +32,7 @@ final class EmailManagementGuardTest extends TestCase
 
         $this->expectException(ForbiddenHttpException::class);
 
-        $guard->ensureAllowed([self::OTHER_CONTACT_ID, self::CLIENT_ID], [
+        $guard->ensureAllowed([self::OTHER_CONTACT_ID, self::CLIENT_ID], fn (): array => [
             $this->contact(self::OTHER_CONTACT_ID, 'client'),
             $this->contact(self::CLIENT_ID, 'client'),
         ]);
@@ -42,7 +42,7 @@ final class EmailManagementGuardTest extends TestCase
     {
         $guard = new EmailManagementGuard(new ExternalIdentity(true), self::REFUSAL);
 
-        $guard->ensureAllowed([self::OTHER_CONTACT_ID, self::CLIENT_ID], [
+        $guard->ensureAllowed([self::OTHER_CONTACT_ID, self::CLIENT_ID], fn (): array => [
             $this->contact(self::OTHER_CONTACT_ID, 'client'),
             $this->contact(self::CLIENT_ID, 'employee'),
         ]);
@@ -56,23 +56,28 @@ final class EmailManagementGuardTest extends TestCase
 
         $this->expectException(ForbiddenHttpException::class);
 
-        $guard->ensureAllowed([self::OTHER_CONTACT_ID, self::CLIENT_ID], [$this->contact(self::OTHER_CONTACT_ID, 'client')]);
+        $guard->ensureAllowed([self::OTHER_CONTACT_ID, self::CLIENT_ID], fn (): array => [$this->contact(self::OTHER_CONTACT_ID, 'client')]);
     }
 
-    public function testLocalIdentityAllowsContactThatWasNotFound(): void
+    public function testLocalIdentityDoesNotLookContactsUp(): void
     {
         $guard = new EmailManagementGuard(new ExternalIdentity(false), self::REFUSAL);
+        $lookedUp = false;
 
-        $guard->ensureAllowed([self::CLIENT_ID], []);
+        $guard->ensureAllowed([self::CLIENT_ID], static function () use (&$lookedUp): array {
+            $lookedUp = true;
 
-        $this->addToAssertionCount(1);
+            return [];
+        });
+
+        $this->assertFalse($lookedUp);
     }
 
     public function testLocalIdentityAllowsMainContactOfClient(): void
     {
         $guard = new EmailManagementGuard(new ExternalIdentity(false), self::REFUSAL);
 
-        $guard->ensureAllowed([self::CLIENT_ID], [$this->contact(self::CLIENT_ID, 'client')]);
+        $guard->ensureAllowed([self::CLIENT_ID], fn (): array => [$this->contact(self::CLIENT_ID, 'client')]);
 
         $this->addToAssertionCount(1);
     }

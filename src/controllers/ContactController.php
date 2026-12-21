@@ -319,7 +319,7 @@ class ContactController extends CrudController
             Yii::$app->getModule('client')->getExternalIdentity(),
             Yii::t('hipanel:client', 'This email is managed by the identity service'),
         );
-        $guard->ensureAllowed(array_values($ids), Contact::find()->where(['id' => $ids])->all());
+        $guard->ensureAllowed(array_values($ids), static fn(array $ids): array => Contact::find()->where(['id' => $ids])->all());
     }
 
     private function getContactById($id)

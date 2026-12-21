@@ -19,19 +19,22 @@ final readonly class EmailManagementGuard
 
     /**
      * @param list<int|string> $contactIds the contacts of the request
-     * @param iterable<Contact> $contacts the contacts found by these ids
+     * @param callable(list<int|string>): iterable<Contact> $findContacts finds the contacts by these ids
      * @throws ForbiddenHttpException
      */
-    public function ensureAllowed(array $contactIds, iterable $contacts): void
+    public function ensureAllowed(array $contactIds, callable $findContacts): void
     {
+        if ($this->identity->allowsEmailManagementOfAnyContact()) {
+            return;
+        }
         $unread = array_flip(array_map('strval', $contactIds));
-        foreach ($contacts as $contact) {
+        foreach ($findContacts($contactIds) as $contact) {
             if (!$this->identity->allowsEmailManagement($contact)) {
                 $this->refuse();
             }
             unset($unread[(string) $contact->id]);
         }
-        if ($unread !== [] && !$this->identity->allowsEmailManagementOfUnreadContact()) {
+        if ($unread !== []) {
             $this->refuse();
         }
     }
