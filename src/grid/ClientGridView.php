@@ -500,6 +500,8 @@ class ClientGridView extends BoxedGridView
                 'label' => Yii::t('hipanel:client', 'Description'),
                 'format' => 'raw',
                 'visible' => Yii::$app->user->can('client.set-description'),
+                // the text alone: the cell on the page is a whole modal window
+                'exportedValue' => static fn($model): string => (string)$model->description,
                 'value' => function($model) {
                     $modalStaticId = $model->id . '_description_modal_form';
                     $widget = SettingsModal::widget([
