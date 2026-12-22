@@ -51,6 +51,7 @@ class ClientController extends CrudController
     public function behaviors()
     {
         $createUserPermissions = $this->module->userCreationIsDisabled ? false : ['employee.create', 'client.create'];
+        $identity = $this->module->getExternalIdentity();
 
         return array_merge(parent::behaviors(), [
             [
@@ -67,7 +68,8 @@ class ClientController extends CrudController
                     'perform-billing, set-credit' => 'bill.create',
                     'set-description' => 'client.set-description',
                     'set-note' => 'client.set-note',
-                    'set-tmp-password' => 'client.set-tmp-pwd',
+                    'set-tmp-password' => $identity->credentialsActionPermission('client.set-tmp-pwd'),
+                    'change-password' => $identity->credentialsActionPermission('@'),
                     'index, search' => ['client.read', 'employee.read'],
                     'allow-i-p' => true,
                     'restore-password' => true,

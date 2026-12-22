@@ -342,4 +342,5 @@ return [
     'Restoring client' => 'Восстановление клиента',
     'Client(s) were restored' => 'Клиент(ы) восстановлен(ы)',
     'Failed to restore client(s)' => 'Не удалось восстановить клиента(ов)',
+    'This email is managed by the identity service' => 'Этим email управляет сервис идентификации',
 ];

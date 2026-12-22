@@ -26,6 +26,7 @@ return [
             'class' => \hipanel\modules\client\Module::class,
             'userCreationIsDisabled' => $params['module.client.user.creation.disabled'] ?? false,
             'twoFactorAuth' => $params['module.client.twoFactorAuth'] ?? true,
+            'identityManagedExternally' => $params['module.client.identityManagedExternally'] ?? false,
         ],
         'language' => [
             'on ' . \hiqdev\yii2\language\events\LanguageWasChanged::EVENT_NAME =>
