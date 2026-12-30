@@ -96,8 +96,9 @@ class Client extends \hipanel\base\Model implements TaggableInterface
             [['id', 'tariff_ids'], 'required', 'on' => 'set-referral-tariff'],
 
             [['password', 'email'], 'required', 'on' => ['create']],
-            [['type'], 'default', 'value' => self::TYPE_CLIENT, 'on' => ['create', 'update']],
-            [['type'], 'in', 'range' => array_keys(self::getTypeOptions()), 'on' => ['create', 'update']],
+            [['type'], 'default', 'value' => self::TYPE_CLIENT, 'on' => ['create']],
+            [['type'], 'in', 'range' => array_keys(self::getTypeOptions()), 'on' => ['create']],
+            [['type'], 'in', 'range' => [...array_keys(self::getTypeOptions()), self::TYPE_OWNER, self::TYPE_EMPLOYEE], 'on' => ['update']],
             [['email'], 'email', 'on' => ['create', 'update']],
             [['referer_id'], 'integer', 'on' => ['create', 'update']],
             [
