@@ -55,8 +55,7 @@ class AssignmentsCest
 
         $I->checkOption("//tbody/tr[$row]/td[1]/input");
         $I->pressButton('Set assignments');
-        $I->waitForPageUpdate();
-        $I->see('Set assignments', 'h1');
+        $I->waitForText('Set assignments', 10, 'h1');
         $I->see($login, 'a');
         $I->pressButton('Assign');
         $I->waitForPageUpdate();
