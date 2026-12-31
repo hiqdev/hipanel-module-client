@@ -10,6 +10,9 @@ use hipanel\widgets\PasswordInput;
 use yii\bootstrap\ActiveForm;
 use yii\helpers\Html;
 
+$canSetType = Yii::$app->user->can('client.set-type')
+    || ($model->isNewRecord && Yii::$app->user->can('employee.create'));
+
 $form = ActiveForm::begin([
     'id' => 'client-form',
     'enableAjaxValidation' => true,
@@ -83,7 +86,10 @@ $form = ActiveForm::begin([
                             <?= $form->field($model, "[{$i}]id")->hiddenInput()->label(false) ?>
                         <?php endif; ?>
                         <div class="col-md-1">
-                            <?= $form->field($model, "[{$i}]type")->dropDownList(Client::getTypeOptions()) ?>
+                            <?= $form->field($model, "[{$i}]type")->dropDownList(
+                                Client::getTypeOptions() + ($model->isNewRecord ? [] : [$model->type => $model->type_label ?: $model->type]),
+                                ['disabled' => !$canSetType]
+                            ) ?>
                         </div>
                         <?php if (Yii::$app->user->can('client.create') || Yii::$app->user->can('client.update')) : ?>
                             <div class="col-md-2">
